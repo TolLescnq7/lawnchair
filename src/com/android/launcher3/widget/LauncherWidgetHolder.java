@@ -334,20 +334,21 @@ public class LauncherWidgetHolder {
      * the configuration of the {@code widgetId} app widget, or null of options cannot be produced.
      */
     @Nullable
-    protected Bundle getConfigurationActivityOptions(@NonNull ActivityContext activity,
+    protected Bundle getConfigurationActivityOptions(@NonNull BaseDraggingActivity activity,
             int widgetId) {
         LauncherAppWidgetHostView view = mViews.get(widgetId);
-        if (view == null) {
-            return activity.makeDefaultActivityOptions(
-                    -1 /* SPLASH_SCREEN_STYLE_UNDEFINED */).toBundle();
-        }
+        if (view == null)
+            return getDefaultConfigurationActivityOptions();
         Object tag = view.getTag();
-        if (!(tag instanceof ItemInfo)) {
-            return activity.makeDefaultActivityOptions(
-                    -1 /* SPLASH_SCREEN_STYLE_UNDEFINED */).toBundle();
+        if (!(tag instanceof ItemInfo))
+            return getDefaultConfigurationActivityOptions();
+        ActivityOptionsWrapper activityOptionsWrapper = activity.getActivityLaunchOptions(view, (ItemInfo) tag);
+        // Must allow background activity start for U.
+        Utilities.allowBGLaunch(activityOptionsWrapper.options);
+        Bundle bundle = activityOptionsWrapper.toBundle();
+        if (Utilities.ATLEAST_S) {
+            bundle.putInt(KEY_SPLASH_SCREEN_STYLE, SPLASH_SCREEN_STYLE_EMPTY);
         }
-        Bundle bundle = activity.getActivityLaunchOptions(view, (ItemInfo) tag).toBundle();
-        bundle.putInt(KEY_SPLASH_SCREEN_STYLE, SPLASH_SCREEN_STYLE_EMPTY);
         return bundle;
     }
 
